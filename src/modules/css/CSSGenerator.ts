@@ -41,31 +41,32 @@ const FILE_NAMES = {
   unifiedMinCSS: 'fonts.min.css',
 } as const;
 
+/* Headers are intentionally timestamp-free: they must stay byte-identical
+   while the referenced chunks are unchanged. cleanup-build.yml prunes old
+   chunks only when a font's CSS has not changed for the retention window,
+   and a per-build timestamp would reset that gate on every build. */
 const CSS_TEMPLATE = {
   header: (
     fontId: string,
-    fontConfig: FontConfig,
-    currentDateTime: string
+    fontConfig: FontConfig
   ) => `/*!
  * ${fontConfig.displayName} - Font CSS
- * 
+ *
  * Font ID: ${fontId}
  * Display Name: ${fontConfig.displayName}
  * License: ${fontConfig.license.type}
  * License URL: ${fontConfig.license.url}
- * 
- * Generated: ${currentDateTime}
+ *
  * Generator: https://github.com/guanqr/fonts
  */
 
 `,
-  unifiedHeader: (availableFonts: string[], currentDateTime: string) => `/*!
+  unifiedHeader: (availableFonts: string[]) => `/*!
  * Chinese Fonts CSS - Unified Import-Based Stylesheet (Minified)
- * 
+ *
  * This file imports individual minified font CSS files with their respective licenses.
  * See individual CSS files for specific font license information.
- * 
- * Generated: ${currentDateTime}
+ *
  * Generator: https://github.com/guanqr/fonts
  */
 
@@ -385,8 +386,7 @@ export class CSSGenerator extends BaseService implements ICSSGenerator {
    * Create CSS header with metadata
    */
   private createCSSHeader(fontId: string, fontConfig: FontConfig): string {
-    const currentDateTime = new Date().toISOString();
-    return CSS_TEMPLATE.header(fontId, fontConfig, currentDateTime);
+    return CSS_TEMPLATE.header(fontId, fontConfig);
   }
 
   /**
@@ -696,10 +696,9 @@ export class CSSGenerator extends BaseService implements ICSSGenerator {
   private createMinifiedUnifiedCSS(
     fontConfigs: Record<string, FontConfig>
   ): string {
-    const currentDateTime = new Date().toISOString();
     const availableFonts = Object.keys(fontConfigs);
 
-    let css = CSS_TEMPLATE.unifiedHeader(availableFonts, currentDateTime);
+    let css = CSS_TEMPLATE.unifiedHeader(availableFonts);
 
     // Add imports for each font (using .min.css files, assume all files exist)
     Object.keys(fontConfigs).forEach((fontId) => {

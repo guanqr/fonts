@@ -73,6 +73,8 @@ For best performance, load only the font stylesheet you use. The Chinese font st
 
 `@build` URLs may be cached by jsDelivr and browsers for up to 7 days. Font chunks are content-hashed, so new CSS always points to new files. For immediate updates, use a commit- or release-pinned jsDelivr URL instead of `@build`.
 
+Unreferenced chunks are pruned daily once they are 8 days old (the 7-day cache window plus one day of margin), so the build branch stays under jsDelivr's 50 MB package limit. CI fails if the branch exceeds 45 MB.
+
 ## Development
 
 ### Setup

@@ -53,16 +53,14 @@ export class UnifiedCSSGenerator extends BaseService {
   private createUnifiedCSSContent(
     fontConfigs: Record<string, FontConfig>
   ): string {
-    const currentDateTime = new Date().toISOString();
     const availableFonts = Object.keys(fontConfigs);
 
     let css = `/*!
  * Chinese Fonts CSS - Unified Import-Based Stylesheet
- * 
+ *
  * This file imports individual font CSS files with their respective licenses.
  * See individual CSS files for specific font license information.
- * 
- * Generated: ${currentDateTime}
+ *
  * Generator: https://github.com/guanqr/fonts
  */
 

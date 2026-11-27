@@ -192,7 +192,26 @@ jobs:
             Build type: ${{ github.event.inputs.updated-fonts == 'all' || github.event.inputs.updated-fonts == '' && 'Full build (all fonts)' || format('Selective build: {0}', github.event.inputs.updated-fonts) }}
             Source commit: ${{ github.sha }}
             Triggered by: ${{ github.event_name }}
-      
+
+      - name: Check build branch size
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          # jsDelivr blocks GitHub packages over 50 MB; fail loudly instead of
+          # letting cold chunks start returning 403.
+          total=$(curl -fsS \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/git/trees/build?recursive=1" \
+            | jq '[.tree[] | select(.type == "blob") | .size] | add // 0')
+          limit=$((45 * 1024 * 1024))
+          echo "build branch size: ${total} bytes (limit ${limit} bytes)"
+          if [ "$total" -gt "$limit" ]; then
+            echo "::error::build branch exceeds 45 MB; jsDelivr blocks GitHub packages over 50 MB. Prune orphans or split fonts before the next release."
+            exit 1
+          fi
+
       - name: Summary
         run: |
           echo "✅ Font build and deployment complete!"
