@@ -1,11 +1,11 @@
 {
   "fontId": "amstelvar",
   "displayName": "Amstelvar",
-  "generatedAt": "2026-11-27T15:58:26.834Z",
+  "generatedAt": "2026-11-27T16:44:55.602Z",
   "chunks": [
     {
       "chunkIndex": 0,
-      "filename": "0-76e3b646b1.woff2",
+      "filename": "0-e274ae09a3.woff2",
       "style": "roman",
       "size": 290,
       "unicodeRanges": [
@@ -59,7 +59,7 @@
     },
     {
       "chunkIndex": 1,
-      "filename": "1-74e71efc6c.woff2",
+      "filename": "1-98bd965857.woff2",
       "style": "roman",
       "size": 7,
       "unicodeRanges": [
@@ -70,7 +70,7 @@
     },
     {
       "chunkIndex": 2,
-      "filename": "2-e06f8383c1.woff2",
+      "filename": "2-db90d8cf8e.woff2",
       "style": "roman",
       "size": 83,
       "unicodeRanges": [
@@ -82,7 +82,7 @@
     },
     {
       "chunkIndex": 3,
-      "filename": "3-828da3467d.woff2",
+      "filename": "3-a1687890da.woff2",
       "style": "roman",
       "size": 32,
       "unicodeRanges": [
@@ -94,7 +94,7 @@
     },
     {
       "chunkIndex": 4,
-      "filename": "4-e7ac8c835a.woff2",
+      "filename": "4-13b9c1deeb.woff2",
       "style": "roman",
       "size": 69,
       "unicodeRanges": [
@@ -105,7 +105,7 @@
     },
     {
       "chunkIndex": 5,
-      "filename": "5-4e5ede5306.woff2",
+      "filename": "5-9cd4a3df3f.woff2",
       "style": "roman",
       "size": 84,
       "unicodeRanges": [
@@ -115,7 +115,7 @@
     },
     {
       "chunkIndex": 6,
-      "filename": "6-4516999e36.woff2",
+      "filename": "6-27e20fe382.woff2",
       "style": "roman",
       "size": 108,
       "unicodeRanges": [
@@ -134,7 +134,7 @@
     },
     {
       "chunkIndex": 7,
-      "filename": "7-9ccfa395dc.woff2",
+      "filename": "7-79b73fc332.woff2",
       "style": "roman",
       "size": 13,
       "unicodeRanges": [
@@ -149,7 +149,7 @@
     },
     {
       "chunkIndex": 8,
-      "filename": "8-0e5ca96223.woff2",
+      "filename": "8-3a906a0a90.woff2",
       "style": "roman",
       "size": 101,
       "unicodeRanges": [
@@ -176,7 +176,7 @@
     },
     {
       "chunkIndex": 9,
-      "filename": "9-c0bad570f0.woff2",
+      "filename": "9-c00d3c943e.woff2",
       "style": "roman",
       "size": 28,
       "unicodeRanges": [
@@ -188,7 +188,7 @@
     },
     {
       "chunkIndex": 10,
-      "filename": "10-45b2388b41.woff2",
+      "filename": "10-27bd55a541.woff2",
       "style": "roman",
       "size": 88,
       "unicodeRanges": [
@@ -209,7 +209,7 @@
     },
     {
       "chunkIndex": 11,
-      "filename": "11-1b17401982.woff2",
+      "filename": "11-d4485c08ec.woff2",
       "style": "roman",
       "size": 109,
       "unicodeRanges": [
@@ -228,7 +228,7 @@
     },
     {
       "chunkIndex": 12,
-      "filename": "12-14352842ce.woff2",
+      "filename": "12-20e7bfb09c.woff2",
       "style": "roman",
       "size": 42,
       "unicodeRanges": [
@@ -243,7 +243,7 @@
     },
     {
       "chunkIndex": 13,
-      "filename": "13-b3aef694af.woff2",
+      "filename": "13-e34a2e886e.woff2",
       "style": "roman",
       "size": 7,
       "unicodeRanges": [
@@ -257,7 +257,7 @@
     },
     {
       "chunkIndex": 14,
-      "filename": "14-6f8e5d3c6e.woff2",
+      "filename": "14-f3b395b996.woff2",
       "style": "roman",
       "size": 45,
       "unicodeRanges": [
@@ -269,7 +269,7 @@
     },
     {
       "chunkIndex": 15,
-      "filename": "15-d0fbce9303.woff2",
+      "filename": "15-3ec7ec72a5.woff2",
       "style": "roman",
       "size": 61,
       "unicodeRanges": [
@@ -279,7 +279,7 @@
     },
     {
       "chunkIndex": 16,
-      "filename": "16-2a27c88191.woff2",
+      "filename": "16-d09f59a8dd.woff2",
       "style": "roman",
       "size": 53,
       "unicodeRanges": [
@@ -302,7 +302,7 @@
     },
     {
       "chunkIndex": 17,
-      "filename": "17-42156e281e.woff2",
+      "filename": "17-e5cd43ad5a.woff2",
       "style": "roman",
       "size": 103,
       "unicodeRanges": [
@@ -335,7 +335,7 @@
     },
     {
       "chunkIndex": 18,
-      "filename": "18-46645bc90d.woff2",
+      "filename": "18-e5dc662cbb.woff2",
       "style": "roman",
       "size": 16,
       "unicodeRanges": [
