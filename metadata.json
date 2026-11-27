@@ -1,10 +1,10 @@
 {
-  "buildDate": "2026-11-01T19:56:19Z",
-  "buildId": "41344215775",
-  "commit": "840b2ea3799e79709fe1774cad437e99c20c95de",
-  "buildType": "selective",
-  "updatedFonts": "jetbrainsmono,amstelvar",
-  "processedFonts": "jetbrainsmono,amstelvar",
+  "buildDate": "2026-11-27T15:58:27Z",
+  "buildId": "46029477895",
+  "commit": "7eae5416b56676f7a64cb52a521b51475c040543",
+  "buildType": "full",
+  "updatedFonts": "all",
+  "processedFonts": "all",
   "fonts": {
   "imingcp": {
     "name": "I.MingCP",
