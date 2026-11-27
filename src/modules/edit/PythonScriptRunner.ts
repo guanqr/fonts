@@ -279,6 +279,80 @@ export class PythonScriptRunner extends BaseService {
     }, `run script ${scriptConfig.name} for ${fontId}`);
   }
 
+  /**
+   * Run a helper script with plain arguments and return its stdout.
+   * Unlike runScript this is not tied to a single font file; the subsetter
+   * uses it to compute canonical chunk hashes for a whole output directory.
+   */
+  async runTool(
+    scriptPath: string,
+    args: string[],
+    requiredPackages: string[] = []
+  ): Promise<string> {
+    return this.executeWithErrorHandling(async () => {
+      const envReady = await this.checkPythonEnvironment();
+      if (!envReady) {
+        throw new Error('Python environment is not available');
+      }
+
+      if (requiredPackages.length > 0) {
+        const installed = await this.installRequiredPackages(requiredPackages);
+        if (!installed) {
+          throw new Error(
+            `Failed to install packages: ${requiredPackages.join(', ')}`
+          );
+        }
+      }
+
+      const resolved = path.resolve(this.workingDirectory, scriptPath);
+      if (!(await fs.pathExists(resolved))) {
+        throw new Error(`Script not found: ${resolved}`);
+      }
+
+      return await this.executeTool(resolved, args);
+    }, `run tool ${scriptPath}`);
+  }
+
+  private executeTool(
+    scriptPath: string,
+    args: string[]
+  ): Promise<string> {
+    return new Promise((resolve, reject) => {
+      const pythonExec = this.venvCreated
+        ? this.venvPython
+        : this.pythonExecutable;
+      const python = spawn(pythonExec, [scriptPath, ...args], {
+        cwd: this.workingDirectory,
+      });
+
+      let stdout = '';
+      let stderr = '';
+
+      python.stdout.on('data', (data) => {
+        stdout += data.toString();
+      });
+      python.stderr.on('data', (data) => {
+        stderr += data.toString();
+      });
+
+      python.on('close', (code) => {
+        if (code === 0) {
+          resolve(stdout);
+        } else {
+          reject(
+            new Error(
+              stderr.trim() || `Script exited with code ${code}`
+            )
+          );
+        }
+      });
+
+      python.on('error', (error) => {
+        reject(error);
+      });
+    });
+  }
+
   private async executeScript(
     scriptPath: string,
     fontId: string,

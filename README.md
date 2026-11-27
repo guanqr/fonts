@@ -75,6 +75,8 @@ For best performance, load only the font stylesheet you use. The Chinese font st
 
 Unreferenced chunks are pruned daily once they are 8 days old (the 7-day cache window plus one day of margin), so the build branch stays under jsDelivr's 50 MB package limit. CI fails if the branch exceeds 45 MB.
 
+Chunk filenames are derived from the font tables with the volatile `head` timestamp and checksum zeroed, so rebuilding an unchanged font keeps the same filenames instead of orphaning a whole generation on every build.
+
 ## Development
 
 ### Setup

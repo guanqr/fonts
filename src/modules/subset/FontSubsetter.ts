@@ -1,10 +1,10 @@
 // Main font subsetting service using cn-font-split
 import fs from 'fs-extra';
 import path from 'path';
-import { createHash } from 'node:crypto';
 import { BaseService } from '@/core/base/BaseService.js';
 import { ErrorHandler } from '@/core/services/ErrorHandler.js';
 import { ConfigManager } from '@/config/index.js';
+import { PythonScriptRunner } from '@/modules/edit/PythonScriptRunner.js';
 import type { IFontSubsetter } from '@/core/interfaces/IFontSubsetter.js';
 import type { FontConfig } from '@/types/config.js';
 import type {
@@ -23,12 +23,15 @@ import {
 } from '@/modules/subset/types.js';
 
 export class FontSubsetter extends BaseService implements IFontSubsetter {
+  private readonly pythonRunner: PythonScriptRunner;
+
   constructor(
     private readonly downloadDir: string,
     private readonly outputDir: string,
     private readonly fontConfigs: Record<string, FontConfig>
   ) {
     super('FontSubsetter');
+    this.pythonRunner = new PythonScriptRunner(process.cwd());
   }
 
   /**
@@ -315,12 +318,16 @@ export class FontSubsetter extends BaseService implements IFontSubsetter {
       // Process font with cn-font-split
       await this.splitFont(inputPath, outputDir, fontId, style);
 
+      // Hash the generated chunks before their filenames reach the CSS
+      const canonicalHashes = await this.computeCanonicalHashes(outputDir);
+
       // Create and save metadata
       const result = await this.createFontResult(
         fontId,
         fontConfig,
         outputDir,
-        style
+        style,
+        canonicalHashes
       );
 
       if (result) {
@@ -380,7 +387,8 @@ export class FontSubsetter extends BaseService implements IFontSubsetter {
     fontId: string,
     fontConfig: FontConfig,
     outputDir: string,
-    style: FontStyle
+    style: FontStyle,
+    canonicalHashes: Map<string, string>
   ): Promise<SubsettingResult | null> {
     const files = await fs.readdir(outputDir);
     const cssFile = files.find((file) => file.endsWith('.css'));
@@ -403,7 +411,8 @@ export class FontSubsetter extends BaseService implements IFontSubsetter {
     // Convert to Chunk format
     const chunks = await this.createChunksFromCSSInfo(
       chunkInfoFromCSS,
-      outputDir
+      outputDir,
+      canonicalHashes
     );
     const totalSize = chunks.reduce((sum, chunk) => sum + chunk.size, 0); // Sum in KB since chunk.size is already in KB
 
@@ -470,12 +479,17 @@ export class FontSubsetter extends BaseService implements IFontSubsetter {
    */
   private async createChunksFromCSSInfo(
     chunkInfoFromCSS: ChunkInfo[],
-    outputDir: string
+    outputDir: string,
+    canonicalHashes: Map<string, string>
   ): Promise<Chunk[]> {
     const chunks: Chunk[] = [];
 
     for (const info of chunkInfoFromCSS) {
-      const prepared = await this.prepareChunkFile(outputDir, info);
+      const prepared = await this.prepareChunkFile(
+        outputDir,
+        info,
+        canonicalHashes
+      );
       chunks.push({
         index: info.index,
         filename: prepared.filename,
@@ -490,25 +504,63 @@ export class FontSubsetter extends BaseService implements IFontSubsetter {
   }
 
   /**
-   * Rename a generated chunk to include a content hash
+   * Rename a generated chunk to include its canonical content hash
    */
   private async prepareChunkFile(
     outputDir: string,
-    info: ChunkInfo
+    info: ChunkInfo,
+    canonicalHashes: Map<string, string>
   ): Promise<{ filename: string; size: number }> {
     const chunkPath = path.join(outputDir, info.filename);
     const stats = await fs.stat(chunkPath);
-    const contents = await fs.readFile(chunkPath);
-    const hash = createHash('sha256')
-      .update(contents)
-      .digest('hex')
-      .slice(0, 10);
+    const hash = canonicalHashes.get(info.filename);
+    if (!hash) {
+      throw new Error(
+        `Missing canonical hash for chunk ${info.filename} (${outputDir})`
+      );
+    }
     const extension = path.extname(info.filename) || '.woff2';
     const filename = `${info.index}-${hash}${extension}`;
 
     await fs.rename(chunkPath, path.join(outputDir, filename));
 
     return { filename, size: stats.size };
+  }
+
+  /**
+   * Hash chunks from their normalized font tables instead of raw bytes.
+   * cn-font-split stamps head.modified with the build time, so a byte hash
+   * changes on every rebuild and orphans a whole generation of chunks; the
+   * canonical digest keeps filenames stable while the font is unchanged.
+   */
+  private async computeCanonicalHashes(
+    outputDir: string
+  ): Promise<Map<string, string>> {
+    const stdout = await this.pythonRunner.runTool(
+      'scripts/canonical-chunk-hash.py',
+      [outputDir],
+      ['fonttools', 'brotli']
+    );
+
+    let parsed: Record<string, string>;
+    try {
+      parsed = JSON.parse(stdout) as Record<string, string>;
+    } catch (error) {
+      throw new Error(
+        `Failed to parse canonical chunk hashes for ${outputDir}: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+        { cause: error }
+      );
+    }
+
+    const hashes = new Map(Object.entries(parsed));
+    if (hashes.size === 0) {
+      throw new Error(`No canonical chunk hashes produced for ${outputDir}`);
+    }
+
+    this.log(`🔑 Hashed ${hashes.size} chunks canonically`, 'debug');
+    return hashes;
   }
 
   /**

@@ -38,6 +38,12 @@ Python 3 and pip are required. On Windows the runner detects `python` or `py`; t
 **Dependencies**: fonttools  
 **Description**: Common functions that can be imported by other scripts (load_font, save_font, log_progress, etc.)
 
+### canonical-chunk-hash.py
+**Purpose**: Print canonical content hashes for generated WOFF2 chunks  
+**Target Fonts**: N/A (invoked by the subsetter, not by FontEditor)  
+**Dependencies**: fonttools, brotli  
+**Description**: Hashes the compiled tables with `head.modified` and `head.checkSumAdjustment` zeroed; chunk filenames stay stable across rebuilds of an unchanged font
+
 ## Adding New Scripts
 
 To add a new font editing script:
